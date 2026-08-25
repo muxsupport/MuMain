@@ -44,6 +44,10 @@ protected:
     void UpdateWhileActive(double dDeltaTick);
     void RenderControls();
 
+    // Draws the stat block for the currently selected class, including the
+    // Dark Lord's extra Leadership line.
+    void RenderClassStats();
+
     void RequestCreateCharacter();
 
     void SelectCreateCharacter();

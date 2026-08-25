@@ -387,6 +387,49 @@ void CCharMakeWin::RequestCreateCharacter()
     }
 }
 
+void CCharMakeWin::RenderClassStats()
+{
+    const auto& stats = kClassStatTable[static_cast<std::size_t>(m_nSelJob)];
+    const int statBaseX = m_asprBack[CMW_SPR_STAT].GetXPos() + kStatTextOffsetX;
+
+    for (std::size_t statIndex = 0; statIndex < stats.values.size(); ++statIndex)
+    {
+        const int statScreenY = int(
+            (m_asprBack[CMW_SPR_STAT].GetYPos() + kStatYOffset + static_cast<int>(statIndex) * kStatLineSpacing)
+            / g_fScreenRate_y);
+
+        g_pRenderText->SetTextColor(CLRDW_ORANGE);
+        g_pRenderText->RenderText(
+            int((statBaseX + kStatValueOffset) / g_fScreenRate_x),
+            statScreenY,
+            stats.values[statIndex]);
+
+        g_pRenderText->SetTextColor(CLRDW_WHITE);
+        g_pRenderText->RenderText(
+            int(statBaseX / g_fScreenRate_x),
+            statScreenY,
+            I18N::Game::Lookup(kStatLabelBaseId + static_cast<int>(statIndex)));
+    }
+
+    if (m_nSelJob != CLASS_DARK_LORD)
+        return;
+
+    // The Dark Lord carries a fifth stat, Leadership, that no other class has.
+    const int leadershipY = int(
+        (m_asprBack[CMW_SPR_STAT].GetYPos() + kStatYOffset + 4 * kStatLineSpacing) / g_fScreenRate_y);
+
+    g_pRenderText->SetTextColor(CLRDW_ORANGE);
+    g_pRenderText->RenderText(
+        int((statBaseX + kStatValueOffset) / g_fScreenRate_x),
+        leadershipY,
+        kDarkLordLeadershipStatValue);
+    g_pRenderText->SetTextColor(CLRDW_WHITE);
+    g_pRenderText->RenderText(
+        int(statBaseX / g_fScreenRate_x),
+        leadershipY,
+        I18N::Game::Lookup(kDarkLordLeadershipTextId));
+}
+
 void CCharMakeWin::RenderControls()
 {
     RenderCreateCharacter();
@@ -411,43 +454,7 @@ void CCharMakeWin::RenderControls()
     g_pRenderText->SetTextColor(CLRDW_WHITE);
     g_pRenderText->SetBgColor(0);
 
-    const auto& stats = kClassStatTable[static_cast<std::size_t>(m_nSelJob)];
-    const int statBaseX = m_asprBack[CMW_SPR_STAT].GetXPos() + kStatTextOffsetX;
-    for (std::size_t statIndex = 0; statIndex < stats.values.size(); ++statIndex)
-    {
-        const int statScreenY = int(
-            (m_asprBack[CMW_SPR_STAT].GetYPos() + kStatYOffset + static_cast<int>(statIndex) * kStatLineSpacing)
-            / g_fScreenRate_y);
-
-        g_pRenderText->SetTextColor(CLRDW_ORANGE);
-        g_pRenderText->RenderText(
-            int((statBaseX + kStatValueOffset) / g_fScreenRate_x),
-            statScreenY,
-            stats.values[statIndex]);
-
-        g_pRenderText->SetTextColor(CLRDW_WHITE);
-        g_pRenderText->RenderText(
-            int(statBaseX / g_fScreenRate_x),
-            statScreenY,
-            I18N::Game::Lookup(kStatLabelBaseId + static_cast<int>(statIndex)));
-    }
-
-    if (m_nSelJob == CLASS_DARK_LORD)
-    {
-        const int leadershipY = int(
-            (m_asprBack[CMW_SPR_STAT].GetYPos() + kStatYOffset + 4 * kStatLineSpacing) / g_fScreenRate_y);
-
-        g_pRenderText->SetTextColor(CLRDW_ORANGE);
-        g_pRenderText->RenderText(
-            int((statBaseX + kStatValueOffset) / g_fScreenRate_x),
-            leadershipY,
-            kDarkLordLeadershipStatValue);
-        g_pRenderText->SetTextColor(CLRDW_WHITE);
-        g_pRenderText->RenderText(
-            int(statBaseX / g_fScreenRate_x),
-            leadershipY,
-            I18N::Game::Lookup(kDarkLordLeadershipTextId));
-    }
+    RenderClassStats();
 
     for (int lineIndex = 0; lineIndex < m_nDescLine; ++lineIndex)
     {

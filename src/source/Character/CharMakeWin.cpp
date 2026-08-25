@@ -390,6 +390,16 @@ void CCharMakeWin::RequestCreateCharacter()
 void CCharMakeWin::RenderControls()
 {
     RenderCreateCharacter();
+
+    // RenderCreateCharacter() draws the 3D preview through BeginOpengl(), which installs a
+    // perspective projection and a sub-viewport, and EndOpengl() is empty -- nothing hands the
+    // 2D state back. Without this call the panels, class buttons, name field and stat text
+    // below are transformed by that perspective matrix while their vertices are in pixel
+    // coordinates, which puts them off-screen. The controls still respond to clicks, because
+    // hit-testing runs off CInput in pixel space and never touches the GL projection, so the
+    // screen looks like a bare character preview with the interface missing.
+    BeginBitmap();
+
     ::EnableAlphaTest();
 
     for (auto& sprite : m_asprBack)
